@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VYRO — Network Intrusion Detection</title>
+    <meta name="description" content="VYRO SOC Command Center — Real-time network intrusion detection, Geo-Telemetry, NGFW control, LSTM evaluation, and automated executive PDF & Word reporting." />
+    <meta property="og:title" content="VYRO — Network Intrusion Detection" />
+    <meta property="og:description" content="VYRO SOC Command Center — Real-time network intrusion detection, Geo-Telemetry, NGFW control, LSTM evaluation, and automated executive PDF & Word reporting." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./public/css/styles.css" />
+  </head>
+  <body>
+    <div class="cmd-shell">
+      <!-- Top Command Bar (Single Clean Row matching reference screenshot) -->
+      <header class="cmd-topbar">
+        <div class="cmd-brand-zone">
+          <button id="open-menu-btn" type="button" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="cmd-logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2 4 5.6v6.1c0 5.1 3.4 9.7 8 10.9 4.6-1.2 8-5.8 8-10.9V5.6L12 2Z" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M8.5 12.2 11 14.8l4.8-5.3" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="cmd-brand-text">
+            <div class="cmd-brand-title">VYRO <span class="cmd-brand-accent">SOC</span> COMMAND CENTER</div>
+            <div class="cmd-brand-sub">Unified Threat Telemetry · SIEM · NGFW Orchestration</div>
+          </div>
+        </div>
+
+        <nav id="cmd-nav" class="cmd-nav" aria-label="Command center navigation">
+          <button type="button" class="cmd-nav-item nav-item active" data-tab="overview">OVERVIEW</button>
+          <button type="button" class="cmd-nav-item nav-item" data-tab="geo">GEO-TELEMETRY</button>
+          <button type="button" class="cmd-nav-item nav-item" data-tab="traffic">SIEM LOGS</button>
+          <button type="button" class="cmd-nav-item nav-item" data-tab="ngfw">NGFW CONTROL</button>
+          <button type="button" class="cmd-nav-item nav-item" data-tab="evaluation">EVALUATION</button>
+          <button type="button" class="cmd-nav-item nav-item" data-tab="history">
+            ALERT QUEUE
+            <span id="sidebar-alert-count" class="nav-count hidden tabular-nums">0</span>
+          </button>
+          <button type="button" class="cmd-nav-item nav-item" data-tab="reports">REPORTS</button>
+          <button type="button" class="cmd-nav-item nav-item" data-tab="dataset">DATASET</button>
+        </nav>
+
+        <div class="cmd-status-zone">
+          <span id="defcon-badge" class="defcon-pill defcon-elevated">DEFCON 3 · ELEVATED</span>
+          <button id="cmd-live-toggle-btn" type="button" class="live-stream-btn active" title="Pause or resume continuous real-time attack simulation">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="cmd-live-toggle-label">LIVE STREAM</span>
+          </button>
+          <div id="soc-clock" class="cmd-clock mono tabular-nums">2026-12-25 00:00:00 UTC</div>
+          <button id="audio-toggle-btn" type="button" class="icon-btn" aria-label="Toggle alert audio tone" title="Enable/mute critical alert sound">
+            <svg id="audio-icon-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <svg id="audio-icon-on" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <div class="alert-bell-wrap">
+            <button id="alert-bell-btn" type="button" class="icon-btn" aria-label="Open alert notifications" aria-expanded="false" aria-controls="alert-dropdown">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="topbar-alert-count" class="bell-count hidden tabular-nums">0</span>
+            </button>
+            <div id="alert-dropdown" class="alert-dropdown hidden" role="menu" aria-label="Open security alerts">
+              <div class="alert-dropdown-head">
+                <span class="font-semibold text-sm">Active Alerts</span>
+                <button id="bell-ack-all-btn" type="button" class="link-btn">Acknowledge all</button>
+              </div>
+              <div id="alert-dropdown-list" class="alert-dropdown-list"></div>
+              <div class="alert-dropdown-foot">
+                <button id="bell-view-all-btn" type="button" class="btn btn-secondary" style="width:100%">Open Alert Queue</button>
+              </div>
+            </div>
+          </div>
+          <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="Toggle color theme" title="Toggle light/dark theme">
+            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="theme-icon-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Drawer Backdrop + Slide-out nav -->
+      <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+      <aside id="sidebar" class="mobile-nav-drawer" aria-label="Mobile navigation">
+        <div class="mobile-nav-head">
+          <span class="cmd-brand-title">VYRO SOC</span>
+          <button id="close-menu-btn" type="button" class="icon-btn" aria-label="Close navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="mobile-nav-links">
+          <button type="button" class="nav-item active" data-tab="overview">Overview</button>
+          <button type="button" class="nav-item" data-tab="geo">Geo-Telemetry</button>
+          <button type="button" class="nav-item" data-tab="traffic">SIEM Logs &amp; Analysis</button>
+          <button type="button" class="nav-item" data-tab="ngfw">NGFW Control</button>
+          <button type="button" class="nav-item" data-tab="evaluation">Model Evaluation</button>
+          <button type="button" class="nav-item" data-tab="history">Alert Queue</button>
+          <button type="button" class="nav-item" data-tab="reports">Executive Reports</button>
+          <button type="button" class="nav-item" data-tab="dataset">Dataset Lab</button>
+        </div>
+        <div class="mobile-nav-foot">
+          <div id="sidebar-engine-label" class="sidebar-footer-title">Preview Mode</div>
+          <div id="sidebar-flow-meta" class="sidebar-footer-sub tabular-nums">120 flows · T = 5</div>
+        </div>
+      </aside>
+
+      <input id="header-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
+
+      <main class="cmd-main">
+        <!-- ================================================================ -->
+        <!-- TAB 1: OVERVIEW (EXACT VYRO SOC COMMAND CENTER)                  -->
+        <!-- ================================================================ -->
+        <section id="tab-overview" class="tab-panel active">
+          <!-- Row 1: 6 Sparkline KPI Cards -->
+          <div class="kpi6-grid">
+            <div class="kpi6-card">
+              <div class="kpi6-head">
+                <span class="kpi6-label">THREATS BLOCKED (24H)</span>
+              </div>
+              <div class="kpi6-body">
+                <div>
+                  <div id="kpi6-blocked" class="kpi6-value mono tabular-nums">14,892</div>
+                  <div id="kpi6-blocked-sub" class="kpi6-sub text-danger tabular-nums">&#9650; +18.4% vs 24h avg</div>
+                </div>
+                <div id="spark-blocked" class="kpi6-spark"></div>
+              </div>
+            </div>
+
+            <div class="kpi6-card">
+              <div class="kpi6-head">
+                <span class="kpi6-label">ACTIVE CRITICAL ALERTS</span>
+              </div>
+              <div class="kpi6-body">
+                <div>
+                  <div id="kpi6-alerts" class="kpi6-value mono tabular-nums">7</div>
+                  <div id="kpi6-alerts-sub" class="kpi6-sub text-warning tabular-nums">3 Unacked · 4 Triaging</div>
+                </div>
+                <div id="spark-alerts" class="kpi6-spark"></div>
+              </div>
+            </div>
+
+            <div class="kpi6-card">
+              <div class="kpi6-head">
+                <span class="kpi6-label">NGFW THROUGHPUT</span>
+              </div>
+              <div class="kpi6-body">
+                <div>
+                  <div class="kpi6-value-inline">
+                    <span id="kpi6-throughput" class="kpi6-value mono tabular-nums">42.8</span>
+                    <span class="kpi6-unit">Gbps</span>
+                  </div>
+                  <div id="kpi6-throughput-sub" class="kpi6-sub text-accent tabular-nums">68% Cap · 1.24M pps</div>
+                </div>
+                <div id="spark-throughput" class="kpi6-spark"></div>
+              </div>
+            </div>
+
+            <div class="kpi6-card">
+              <div class="kpi6-head">
+                <span class="kpi6-label">IPS / DPI DROP RATE</span>
+              </div>
+              <div class="kpi6-body">
+                <div>
+                  <div class="kpi6-value-inline">
+                    <span id="kpi6-droprate" class="kpi6-value mono tabular-nums">12.6%</span>
+                  </div>
+                  <div id="kpi6-droprate-sub" class="kpi6-sub text-violet tabular-nums">186.4K pkts dropped/m</div>
+                </div>
+                <div id="spark-droprate" class="kpi6-spark"></div>
+              </div>
+            </div>
+
+            <div class="kpi6-card">
+              <div class="kpi6-head">
+                <span class="kpi6-label">SIEM INGESTION RATE</span>
+              </div>
+              <div class="kpi6-body">
+                <div>
+                  <div class="kpi6-value-inline">
+                    <span id="kpi6-eps" class="kpi6-value mono tabular-nums">38.4K</span>
+                    <span class="kpi6-unit">EPS</span>
+                  </div>
+                  <div id="kpi6-eps-sub" class="kpi6-sub text-success tabular-nums">Pipeline Health 99.98%</div>
+                </div>
+                <div id="spark-eps" class="kpi6-spark"></div>
+              </div>
+            </div>
+
+            <div class="kpi6-card">
+              <div class="kpi6-head">
+                <span class="kpi6-label">SECURITY POSTURE</span>
+              </div>
+              <div class="kpi6-body">
+                <div>
+                  <div class="kpi6-value-inline">
+                    <span id="kpi6-posture" class="kpi6-value mono tabular-nums">94.2</span>
+                    <span class="kpi6-unit">/100</span>
+                  </div>
+                  <div id="kpi6-posture-sub" class="kpi6-sub text-success tabular-nums">GRADE A · MTTR 4m 12s</div>
+                </div>
+                <div id="gauge-posture" class="kpi6-gauge"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Global Threat Source Origin Map (65%) + Alert System & Incident Response (35%) -->
+          <div class="cmd-row-primary">
+            <div class="cmd-panel geo-panel">
+              <div class="cmd-panel-head">
+                <div>
+                  <h2 class="cmd-panel-title">Global Threat Source Origin Map (Geo-Telemetry)</h2>
+                  <p class="cmd-panel-sub">Real-time triangulation of attacking source IP origins converging on VYRO SOC HQ in Kathmandu, Nepal (unique color per nation).</p>
+                </div>
+                <div class="geo-legend">
+                  <span class="geo-leg-item"><span class="leg-dot" style="background:#10b981"></span>Nepal HQ</span>
+                  <span class="geo-leg-item"><span class="leg-dot" style="background:conic-gradient(#ef4444,#ff7849,#facc15,#84cc16,#06b6d4,#3b82f6,#c084fc,#ec4899,#ef4444)"></span>Unique Colors</span>
+                  <button id="geo-autorotate-btn" type="button" class="mini-action-btn active" title="Toggle continuous horizontal map rotation">ROTATE: ON</button>
+                  <button id="geo-center-np-btn" type="button" class="mini-action-btn" title="Center flat map on Kathmandu, Nepal HQ">CENTER NP</button>
+                  <button id="geo-burst-btn" type="button" class="mini-action-btn" title="Simulate coordinated multi-vector attack burst">Inject Burst</button>
+                  <span id="geofence-status-tag" class="tag-chip tag-success">GEO-FENCE: ACTIVE</span>
+                </div>
+              </div>
+              <div id="chart-geo-map" class="geo-map-frame"></div>
+              <div id="geo-vectors-strip" class="geo-vectors-strip"></div>
+            </div>
+
+            <div class="cmd-panel alerts-panel">
+              <div class="cmd-panel-head">
+                <div>
+                  <h2 class="cmd-panel-title">Alert System &amp; Incident Response</h2>
+                  <p class="cmd-panel-sub">Automated threat detection, MITRE ATT&amp;CK mapping &amp; NGFW escalation</p>
+                </div>
+                <div class="alerts-head-badges">
+                  <span id="ir-active-count" class="tag-chip tag-violet tabular-nums">7 ACTIVE</span>
+                  <button id="auto-mitigate-toggle" type="button" class="tag-chip tag-success clickable-chip">AUTO-MITIGATE: ON</button>
+                </div>
+              </div>
+              <div id="ir-alerts-feed" class="ir-alerts-feed"></div>
+            </div>
+          </div>
+
+          <!-- Row 3: 3-Column Analytics Strip -->
+          <div class="cmd-row-trio">
+            <!-- Col 1: Network Traffic & Bandwidth Telemetry -->
+            <div class="cmd-panel">
+              <div class="cmd-panel-head">
+                <div>
+                  <h2 class="cmd-panel-title">Network Traffic &amp; Bandwidth Telemetry</h2>
+                  <p class="cmd-panel-sub">Real-time L3/L4 throughput &amp; DDoS volumetric mitigation</p>
+                </div>
+                <select id="live-scenario-select" class="mini-select" aria-label="Attack simulation scenario">
+                  <option value="mixed">MIXED FEED</option>
+                  <option value="ddos">DDoS SURGE</option>
+                  <option value="portscan">PORT SCAN</option>
+                  <option value="bruteforce">BRUTE FORCE</option>
+                  <option value="bot">BOTNET C2</option>
+                  <option value="benign">BENIGN</option>
+                </select>
+              </div>
+              <div id="chart-bandwidth-telemetry" class="bw-chart-frame"></div>
+              <div id="bw-legend-stats" class="bw-legend-stats tabular-nums"></div>
+              <div id="bw-proto-bar" class="bw-proto-wrap"></div>
+            </div>
+
+            <!-- Col 2: NGFW Traffic Control & Policy Engine -->
+            <div class="cmd-panel">
+              <div class="cmd-panel-head">
+                <div>
+                  <h2 class="cmd-panel-title">NGFW Traffic Control &amp; Policy Engine</h2>
+                  <p class="cmd-panel-sub">Appliance: PALO-VYRO-X9000 Cluster · Zero-Trust Inline Inspection</p>
+                </div>
+                <span class="tag-chip tag-success">HA ACTIVE</span>
+              </div>
+              <div class="ngfw-mini-status">
+                <span>DPI ENGINE <strong class="text-success">ACTIVE</strong></span>
+                <span>IPS / IDS <strong class="text-accent">INLINE</strong></span>
+                <span>GEO-BLOCK <strong id="ngfw-geoblock-count" class="text-warning tabular-nums">4 NATIONS</strong></span>
+                <span>SSL DECRYPT <strong class="text-accent">TLS 1.3</strong></span>
+              </div>
+              <div id="overview-ngfw-rules" class="ngfw-rules-wrap"></div>
+              <div id="ngfw-resource-strip" class="ngfw-resource-strip tabular-nums"></div>
+            </div>
+
+            <!-- Col 3: Overall Security Report -->
+            <div class="cmd-panel">
+              <div class="cmd-panel-head">
+                <div>
+                  <h2 class="cmd-panel-title">Overall Security Report</h2>
+                  <p class="cmd-panel-sub">24h executive threat posture &amp; SLA digest</p>
+                </div>
+                <div class="report-head-btns">
+                  <button id="topbar-docx-btn" type="button" class="mini-action-btn" title="Download MS Word (.doc/.docx) Executive Report">WORD</button>
+                  <button id="topbar-pdf-btn" type="button" class="mini-action-btn mini-action-primary" title="Download PDF Executive Report">EXPORT PDF</button>
+                </div>
+              </div>
+              <div class="report-donut-row">
+                <div id="chart-report-donut"></div>
+                <div id="report-donut-legend" class="report-donut-legend tabular-nums"></div>
+              </div>
+              <div id="report-sla-grid" class="report-sla-grid tabular-nums"></div>
+              <div class="report-origins-head">TOP ATTACK ORIGINS (EVENTS)</div>
+              <div id="report-top-origins" class="report-top-origins tabular-nums"></div>
+            </div>
+          </div>
+
+          <!-- Row 4: Full-Width Live Security Event Logs (SIEM Telemetry Stream) -->
+          <div class="cmd-panel siem-panel">
+            <div class="cmd-panel-head cmd-panel-head-wrap">
+              <div class="siem-title-line">
+                <h2 class="cmd-panel-title">Live Security Event Logs (SIEM Telemetry Stream)</h2>
+                <span id="siem-eps-tag" class="tag-chip tag-success tabular-nums">38,420 EPS</span>
+              </div>
+              <div class="siem-controls">
+                <div id="siem-filter-group" class="segmented-group">
+                  <button type="button" class="seg-btn active" data-siemfilter="ALL">ALL</button>
+                  <button type="button" class="seg-btn" data-siemfilter="CRITICAL">CRITICAL</button>
+                  <button type="button" class="seg-btn" data-siemfilter="NGFW DROP">NGFW DROP</button>
+                  <button type="button" class="seg-btn" data-siemfilter="IDS ALERT">IDS ALERT</button>
+                  <button type="button" class="seg-btn" data-siemfilter="AUTH">AUTH</button>
+                </div>
+                <input id="siem-search-input" type="search" class="siem-search" placeholder="Filter by IP, Rule ID, CVE, Country..." aria-label="Filter SIEM logs" />
+                <button id="overview-open-eval-btn" type="button" class="mini-action-btn" title="Open LSTM Confusion & Correlation Matrices">LSTM Metrics</button>
+              </div>
+            </div>
+            <div id="overview-siem-stream" class="table-wrap siem-table-scroll"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: DEDICATED GEO-TELEMETRY VIEW                              -->
+        <!-- ================================================================ -->
+        <section id="tab-geo" class="tab-panel">
+          <div class="cmd-panel">
+            <div class="cmd-panel-head cmd-panel-head-wrap">
+              <div>
+                <h2 class="cmd-panel-title">Global Geo-Telemetry Command Map</h2>
+                <p class="cmd-panel-sub">Real Natural Earth country boundaries (Miller projection) centered on VYRO SOC HQ in Kathmandu, Nepal (KTM-01). Each origin nation uses a unique color — click any origin to filter or toggle Geo-Block.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button id="geo-page-autorotate-btn" type="button" class="btn btn-secondary">Auto-Rotate: ON</button>
+                <button id="geo-page-center-np-btn" type="button" class="btn btn-secondary">Center Nepal</button>
+                <button id="geo-page-burst-btn" type="button" class="btn btn-danger-outline">Inject Multi-Nation Burst</button>
+                <button id="geo-clear-filter-btn" type="button" class="btn btn-secondary">Show All Origins</button>
+              </div>
+            </div>
+            <div id="chart-geo-map-expanded" class="geo-map-expanded"></div>
+          </div>
+
+          <div class="cmd-panel">
+            <div class="cmd-panel-head">
+              <div>
+                <h2 class="cmd-panel-title">Attack Origin Intelligence &amp; Geo-Fence Rules</h2>
+                <p class="cmd-panel-sub">Live event volume, auto-blocked counts, primary vectors, and per-nation FW-101 blocking toggles.</p>
+              </div>
+            </div>
+            <div id="geo-origins-table" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: NGFW CONTROL PANEL                                        -->
+        <!-- ================================================================ -->
+        <section id="tab-ngfw" class="tab-panel">
+          <div class="grid-12">
+            <div class="card col-span-8">
+              <div class="card-header card-header-wrap">
+                <div>
+                  <h2 class="card-title">NGFW Inline Policy &amp; Firewall Ruleset</h2>
+                  <p class="card-sub">PALO-VYRO-X9000 Cluster · Toggle rules live to observe immediate mitigation impact on Geo-Telemetry and Alert Queue.</p>
+                </div>
+                <span class="tag-chip tag-success">HA ACTIVE</span>
+              </div>
+              <div id="ngfw-page-rules-table" class="table-wrap"></div>
+            </div>
+            <div class="card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Add Firewall Policy Rule</h2>
+                  <p class="card-sub">Appends an active rule into the inline simulation engine.</p>
+                </div>
+              </div>
+              <form id="ngfw-add-rule-form" class="ngfw-add-form">
+                <label class="field-group">
+                  <span class="field-label">Rule Name / Match Criteria</span>
+                  <input id="ngfw-rule-name" type="text" class="input-text" style="width:100%" placeholder="e.g. Block Port 445 SMB Lateral" required />
+                </label>
+                <label class="field-group">
+                  <span class="field-label">Action</span>
+                  <select id="ngfw-rule-action" class="input-select" style="width:100%">
+                    <option value="DENY">DENY</option>
+                    <option value="DROP">DROP</option>
+                    <option value="THROTTLE">THROTTLE</option>
+                    <option value="ALLOW">ALLOW</option>
+                  </select>
+                </label>
+                <button type="submit" class="btn btn-primary" style="width:100%">Deploy Policy Rule</button>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Blocked IP Subnets &amp; Incident Mitigations</h2>
+                <p class="card-sub">CIDRs manually blocked from Alert System &amp; Incident Response actions.</p>
+              </div>
+            </div>
+            <div id="ngfw-blocked-ips-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: SIEM LOGS / TRAFFIC ANALYSIS (LSTM FLOW INSPECTOR)        -->
+        <!-- ================================================================ -->
+        <section id="tab-traffic" class="tab-panel">
+          <div class="card toolbar-card">
+            <div class="toolbar-row">
+              <input id="traffic-search" type="search" class="input-text" placeholder="Search IP, class, port, or ID..." aria-label="Search network flows" />
+              <div id="severity-filter-group" class="segmented-group" role="group" aria-label="Severity filter">
+                <button type="button" class="seg-btn active" data-sev="All">All</button>
+                <button type="button" class="seg-btn" data-sev="Critical">Critical</button>
+                <button type="button" class="seg-btn" data-sev="Elevated">Elevated</button>
+                <button type="button" class="seg-btn" data-sev="Low">Low</button>
+                <button type="button" class="seg-btn" data-sev="Benign">Benign</button>
+              </div>
+              <select id="traffic-class-filter" class="input-select" aria-label="Attack class filter">
+                <option value="All">All Classes</option>
+              </select>
+              <label class="checkbox-label">
+                <input id="traffic-flagged-only" type="checkbox" />
+                <span>Flagged only</span>
+              </label>
+            </div>
+            <div class="toolbar-actions">
+              <span id="traffic-count" class="mono text-xs text-muted tabular-nums">0 flows</span>
+              <button id="header-upload-btn" type="button" class="btn btn-primary">Upload CSV</button>
+              <button id="traffic-export-btn" type="button" class="btn btn-secondary">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="grid-12 align-start">
+            <div class="card col-span-8 table-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th><button type="button" class="sort-btn" data-sort="timestamp">Flow / Time</button></th>
+                      <th>Source → Dest</th>
+                      <th><button type="button" class="sort-btn" data-sort="destinationPort">Port</button></th>
+                      <th>Predicted Class</th>
+                      <th><button type="button" class="sort-btn" data-sort="anomalyScore">Score</button></th>
+                      <th><button type="button" class="sort-btn" data-sort="confidence">Conf.</button></th>
+                    </tr>
+                  </thead>
+                  <tbody id="traffic-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card col-span-4 inspector-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Flow Inspector</h2>
+                  <p id="inspector-subtitle" class="card-sub">Select a flow row to inspect details</p>
+                </div>
+              </div>
+              <div id="flow-inspector-body" class="inspector-body"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 5: MODEL EVALUATION (FIXED CONFUSION + CORRELATION MATRICES) -->
+        <!-- ================================================================ -->
+        <section id="tab-evaluation" class="tab-panel">
+          <div class="card">
+            <div class="card-header card-header-wrap">
+              <div>
+                <h2 class="card-title">Threshold Operating Point (LSTM Anomaly Classifier)</h2>
+                <p id="eval-sub" class="card-sub">Evaluate detection trade-offs across the stacked NumPy LSTM score distribution.</p>
+              </div>
+              <label class="slider-control">
+                <span>Threshold</span>
+                <input id="eval-threshold" type="range" min="0.15" max="0.85" step="0.01" value="0.45" aria-label="Evaluation threshold" />
+                <span id="eval-threshold-val" class="mono tabular-nums slider-val">0.45</span>
+              </label>
+            </div>
+            <div id="eval-kpi-strip" class="kpi-strip eval-kpis"></div>
+          </div>
+
+          <div class="grid-12">
+            <div class="card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">ROC Curve</h2>
+                  <p id="roc-sub" class="card-sub">True positive rate vs false positive rate</p>
+                </div>
+              </div>
+              <div id="chart-roc" class="chart-box chart-medium"></div>
+            </div>
+            <div class="card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Precision–Recall Curve</h2>
+                  <p class="card-sub">Sensitivity–precision trade-off for minority attack classes.</p>
+                </div>
+              </div>
+              <div id="chart-pr" class="chart-box chart-medium"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Per-Class Classification Metrics</h2>
+                <p class="card-sub">Precision, Recall, and F1-score for each CICIDS2017 traffic label.</p>
+              </div>
+            </div>
+            <div id="chart-per-class" class="chart-box chart-medium"></div>
+            <div class="report-divider">
+              <h3 class="mini-title">Classification Report</h3>
+              <div id="classification-report-wrap" class="table-wrap"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header card-header-wrap">
+              <div>
+                <h2 class="card-title">Multi-Class Confusion Matrix</h2>
+                <p class="card-sub">Includes every actual and predicted class with exact row Support, column Predicted Totals, and diagonal accuracy verification.</p>
+              </div>
+              <div class="segmented-group" id="cm-mode-group" role="group" aria-label="Confusion matrix display mode">
+                <button type="button" class="seg-btn active" data-cmmode="counts">Counts</button>
+                <button type="button" class="seg-btn" data-cmmode="percent">Row %</button>
+              </div>
+            </div>
+            <div id="confusion-matrix-wrap" class="table-wrap"></div>
+          </div>
+
+          <div class="grid-12 align-start">
+            <div class="card col-span-8">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Feature Correlation Matrix (Pearson r)</h2>
+                  <p id="corr-sub" class="card-sub">Pairwise linear correlation across 12 key CICIDS2017 network flow telemetry features.</p>
+                </div>
+              </div>
+              <div id="correlation-matrix-wrap" class="table-wrap"></div>
+            </div>
+            <div class="card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top Correlated Pairs</h2>
+                  <p class="card-sub">Ranked by absolute Pearson coefficient |r|.</p>
+                </div>
+              </div>
+              <div id="correlation-pairs-wrap" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 6: ALERT QUEUE & INCIDENT HISTORY                            -->
+        <!-- ================================================================ -->
+        <section id="tab-history" class="tab-panel">
+          <div id="history-kpi-strip" class="kpi-strip"></div>
+
+          <div class="card">
+            <div class="card-header card-header-wrap">
+              <div>
+                <h2 class="card-title">Alert Queue &amp; Incident History</h2>
+                <p id="history-sub" class="card-sub">Connected records and suspicious flow alerts.</p>
+              </div>
+              <div class="toolbar-actions">
+                <div id="history-filter-group" class="segmented-group">
+                  <button type="button" class="seg-btn active" data-hfilter="all">All</button>
+                  <button type="button" class="seg-btn" data-hfilter="open">Open Alerts (0)</button>
+                  <button type="button" class="seg-btn" data-hfilter="critical">Critical</button>
+                  <button type="button" class="seg-btn" data-hfilter="acknowledged">Acknowledged</button>
+                </div>
+                <button id="history-ack-all-btn" type="button" class="btn btn-secondary">Acknowledge All</button>
+                <button id="history-refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
+                <button id="history-clear-btn" type="button" class="btn btn-danger-outline">Reset</button>
+              </div>
+            </div>
+            <div id="history-error" class="alert-box alert-error hidden"></div>
+            <div id="history-table-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 7: EXECUTIVE REPORTS (PDF 1.4 + MS WORD .DOCX)               -->
+        <!-- ================================================================ -->
+        <section id="tab-reports" class="tab-panel">
+          <div class="card no-print">
+            <div class="card-header card-header-wrap">
+              <div>
+                <h2 class="card-title">Automated Executive SOC Report Generator</h2>
+                <p class="card-sub">Generate downloadable PDF and MS Word incident summaries and exportable CSV/JSON metrics directly in your browser (zero external APIs).</p>
+              </div>
+              <div class="toolbar-actions">
+                <button id="report-download-pdf-btn" type="button" class="btn btn-primary">Download PDF Report</button>
+                <button id="report-download-docx-btn" type="button" class="btn btn-success">Download Word (.docx)</button>
+                <button id="report-download-csv-btn" type="button" class="btn btn-secondary">Metrics CSV</button>
+                <button id="report-download-json-btn" type="button" class="btn btn-secondary">Metrics JSON</button>
+                <button id="report-print-btn" type="button" class="btn btn-secondary">Print View</button>
+              </div>
+            </div>
+
+            <div class="report-config-grid">
+              <label class="field-group">
+                <span class="field-label">Report Title</span>
+                <input id="report-title-input" type="text" class="input-text" style="width:100%" value="Executive SOC Incident Summary Report" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Organization</span>
+                <input id="report-org-input" type="text" class="input-text" style="width:100%" value="Enterprise Security Operations Center" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Prepared By</span>
+                <input id="report-analyst-input" type="text" class="input-text" style="width:100%" value="Tier-2 SOC Lead" />
+              </label>
+            </div>
+
+            <div class="report-toggles">
+              <label class="checkbox-label"><input id="rep-sec-dist" type="checkbox" checked /> Traffic Distribution</label>
+              <label class="checkbox-label"><input id="rep-sec-cm" type="checkbox" checked /> Confusion Matrix</label>
+              <label class="checkbox-label"><input id="rep-sec-corr" type="checkbox" checked /> Feature Correlation</label>
+              <label class="checkbox-label"><input id="rep-sec-inc" type="checkbox" checked /> Critical Incidents</label>
+              <label class="checkbox-label"><input id="rep-sec-mit" type="checkbox" checked /> Containment Playbooks</label>
+            </div>
+            <div id="report-status-msg" class="text-xs text-success hidden" style="margin-top:10px"></div>
+          </div>
+
+          <article id="executive-preview-sheet" class="card report-sheet"></article>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 8: DATASET LAB                                               -->
+        <!-- ================================================================ -->
+        <section id="tab-dataset" class="tab-panel">
+          <div class="card">
+            <div class="card-header card-header-wrap">
+              <div>
+                <h2 class="card-title">CICIDS2017 Dataset Ingestion</h2>
+                <p class="card-sub">Upload any CICIDS2017 CSV capture (Monday–Friday). Locally processed via Flask form routing (<code>POST /upload</code>), or sanitized browser preview scoring here.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button id="download-sample-csv-btn" type="button" class="btn btn-secondary">Sample CSV</button>
+                <button id="dataset-reset-btn" type="button" class="btn btn-secondary hidden">Reset Benchmark</button>
+              </div>
+            </div>
+
+            <div id="csv-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload CICIDS2017 CSV file">
+              <input id="dataset-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p class="dropzone-title">Drop a CICIDS2017 CSV file here or click to browse</p>
+              <p class="dropzone-sub">Supports UTF-8 BOM, leading-space headers, Infinity/-Infinity rate cells, duplicate removal, and optional Label column.</p>
+            </div>
+            <div id="dataset-error" class="alert-box alert-error hidden"></div>
+            <div id="dataset-warning" class="alert-box alert-warning hidden"></div>
+          </div>
+
+          <div id="dataset-kpi-strip" class="kpi-strip"></div>
+
+          <div class="grid-12">
+            <div class="card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Ground-Truth Class Balance</h2>
+                  <p id="dataset-balance-sub" class="card-sub">Active dataset class counts.</p>
+                </div>
+              </div>
+              <div id="chart-dataset-balance" class="chart-box chart-medium"></div>
+            </div>
+            <div class="card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Active CICIDS2017 Feature Schema</h2>
+                  <p class="card-sub">23 numeric flow telemetry features shared identically between training and inference.</p>
+                </div>
+              </div>
+              <div id="feature-schema-grid" class="schema-grid"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Real-time Alert Toast Stack -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-relevant="additions"></div>
+
+    <!-- Global Chart Hover Tooltip -->
+    <div id="chart-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+    <script type="module" src="./public/js/app.js"></script>
+  </body>
+</html>

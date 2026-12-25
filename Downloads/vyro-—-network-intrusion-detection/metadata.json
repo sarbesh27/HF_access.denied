@@ -1,0 +1,6 @@
+{
+  "name": "VYRO — Network Intrusion Detection",
+  "description": "CICIDS2017 LSTM network intrusion detection dashboard featuring real-time anomaly scoring, multi-class classification, interactive CSV preprocessing, evaluation metrics, and a reproducible Jupyter Notebook.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
