@@ -1,0 +1,24 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Python / Flask
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+backend/data/
+*.db
+*.sqlite3
+
+# Large CICIDS2017 datasets & trained model weights
+dataset/*.csv
+ml/saved_models/*.keras
+ml/saved_models/*.h5
+ml/saved_models/*.pkl
